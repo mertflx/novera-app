@@ -1,0 +1,5 @@
+# Mac ve Windows aynı satır sonlarını kullansın
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.ico binary
