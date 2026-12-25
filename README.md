@@ -96,3 +96,7 @@ supabase/          Migrations and the notification function
 ```
 
 Built with Next.js 16, React 19, Tailwind CSS 4 and Supabase. Access control lives in the database, with row level security on the data.
+
+## License
+
+[MIT](LICENSE)
