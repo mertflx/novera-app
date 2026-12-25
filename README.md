@@ -1,79 +1,98 @@
-<p align="right"><b>English</b> · <a href="README.tr.md">Türkçe</a></p>
-
 <p align="center">
-  <img src="public/icons/icon-192.png" alt="Novera logo" width="88">
+  <img src="docs/images/hero.webp" alt="Novera: your whole day, on one screen. The overview on a computer and on a phone." width="100%">
 </p>
 
-<h1 align="center">Novera</h1>
-
-<p align="center">A personal assistant that brings your classes, tasks, notes and daily summary together on one screen.</p>
-
-<p align="center">Next.js 16 · React 19 · Tailwind CSS 4 · Supabase</p>
-
 <p align="center">
-  <img src="docs/screenshots/genel-bakis.webp" alt="Novera overview screen" width="100%">
+  <a href="#features">Features</a> ·
+  <a href="#connections">Connections</a> ·
+  <a href="#run-it-yourself">Run it yourself</a> ·
+  <a href="#project-structure">Project structure</a>
 </p>
 
-<p align="center"><em>Every record in the screenshots is made-up sample data. The interface is in Turkish.</em></p>
+Novera is a personal assistant for one person. It opens on today: the next class, what is due, what is coming up and the weather. Type or say what you need to do, and it files the entry for you.
 
-## What does it do?
+## Features
 
-| Section | Content |
+<p align="center">
+  <img src="docs/images/tasks.webp" alt="Tasks &amp; Notes: filter by project and see what is due next" width="49%">
+  <img src="docs/images/agenda.webp" alt="Agenda: classes, events and tasks on one timeline" width="49%">
+</p>
+<p align="center">
+  <img src="docs/images/classes.webp" alt="Classes: the whole week at a glance" width="49%">
+  <img src="docs/images/subscriptions.webp" alt="Subscriptions: what renews next and the monthly total" width="49%">
+</p>
+
+| | |
 |---|---|
-| Overview | Next class, today's tasks, upcoming items, weather and portfolio summary |
-| Tasks & Notes | Filter by project, priority, due date, repeat and reminders |
-| Agenda | Classes, events and tasks on one timeline |
-| Classes | Weekly schedules and a final grade calculator |
-| Exam Calendar | Midterm, final, resit and quiz dates |
-| Birthdays | Upcoming days and time left |
-| Portfolio | Daily status of stocks |
-| My Projects | Project links in one place, with each site's icon |
-| Subscriptions | Renewal dates and the total in TL, with each service's logo |
-| Gift Ideas | Ideas and links behind a PIN, with the current price when it can be read |
-
-Records sync between devices with Supabase Realtime. The app can be installed on a phone's home screen, and it has light, dark and system themes.
-
-## Screens
-
-| ![Tasks & Notes](docs/screenshots/gorevler.webp) | ![Agenda](docs/screenshots/ajanda.webp) |
-| :---: | :---: |
-| **Tasks & Notes** | **Agenda** |
-
-| ![Weekly class schedule](docs/screenshots/dersler.webp) |
-| :---: |
-| **Weekly class schedule** |
+| **Overview** | Next class, today's tasks, upcoming items, weather and a portfolio summary |
+| **Tasks & Notes** | Projects, priorities, due dates, repeats and reminders |
+| **Agenda** | Classes, events and tasks on one timeline |
+| **Classes** | Weekly schedules and a final grade calculator |
+| **Exam Calendar** | Midterm, final, resit and quiz dates |
+| **Birthdays** | Upcoming birthdays and the days left |
+| **Portfolio** | Daily and weekly change of your stocks |
+| **Subscriptions** | Renewal dates and the total cost in Turkish lira |
+| **My Projects** | Your project links in one place, each with its site icon |
+| **Gift Ideas** | Ideas and links behind a PIN, with the current price when it can be read |
 
 <p align="center">
-  <img src="docs/screenshots/mobil.webp" alt="Novera on a phone" width="300">
+  <img src="docs/images/phones.webp" alt="Novera on three phones: overview, agenda and subscriptions" width="100%">
 </p>
 
-## Run locally
+Novera installs to the home screen, sends push notifications and comes in light and dark themes. Records sync between devices with Supabase Realtime.
+
+> [!NOTE]
+> The app's interface is currently in Turkish. The screens above are translated into English for this page, and every record in them is made-up sample data.
+
+## Connections
+
+- **ChatGPT and Claude** read and add records through the MCP endpoint at `/api/mcp`, with OAuth.
+- **Calendar apps** subscribe to a private `.ics` link.
+- **iPhone** gets home and lock screen widgets through [Scriptable](https://scriptable.app), and voice capture through Shortcuts.
+
+## Run it yourself
+
+You need Node.js and a [Supabase](https://supabase.com) project.
 
 ```bash
+git clone https://github.com/mertflx/novera-app.git
+cd novera-app
 npm install
-cp .env.example .env.local   # add your own Supabase values
-npm run dev
+cp .env.example .env.local
 ```
 
-The app opens at `http://localhost:3000`. Before applying the files under `supabase/migrations/` to your own project in version order, replace the two `PROJE_REF` values in `0002_cron.sql` with your own Supabase project ID. The first account you create becomes the owner; the database accepts no further sign-ups.
+1. Fill in your Supabase values in `.env.local`.
+2. In `supabase/migrations/0002_cron.sql`, replace both `PROJE_REF` values with your Supabase project ID.
+3. Apply the files in `supabase/migrations/` in version order.
+4. Run `npm run dev` and open `http://localhost:3000`.
 
-| Variable | Purpose |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` · `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase connection (values visible to the browser) |
-| `NEXT_PUBLIC_SCHOOL_NAME` · `NEXT_PUBLIC_SCHOOL_LATITUDE` · `NEXT_PUBLIC_SCHOOL_LONGITUDE` | Optional: turns on the bus directions button on class days |
-| `GROQ_API_KEY` | Server only |
-| `OAUTH_SECRET` | Server only, 32+ random characters: lets ChatGPT and Claude connect to `/api/mcp` with OAuth |
-| `APP_ORIGIN` | Optional: public address when the site sits behind another proxy |
-| `GEMINI_API_KEY` · `GEMINI_MODEL` | Optional smart entry, server only |
+The first account you create becomes the owner. The database accepts no further sign-ups.
+
+<details>
+<summary><b>Environment variables</b></summary>
+
+<br>
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project address, visible to the browser |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key, visible to the browser |
+| `GROQ_API_KEY` | For AI features | Server only |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | No | Smart entry for complex sentences, server only |
+| `OAUTH_SECRET` | No | Lets ChatGPT and Claude connect. Server only, at least 32 random characters |
+| `APP_ORIGIN` | No | Public address when the site sits behind another proxy |
+| `NEXT_PUBLIC_SCHOOL_NAME`, `NEXT_PUBLIC_SCHOOL_LATITUDE`, `NEXT_PUBLIC_SCHOOL_LONGITUDE` | No | Turns on the bus directions button on class days |
+
+</details>
 
 ## Project structure
 
 ```text
-src/app/(app)/        Screens that need a session
-src/app/api/          Smart entry, import, calendar and MCP endpoints
-src/components/       Shared interface
-src/lib/              Data layer, dates, weather and grade calculations
-supabase/             Migrations and notification function
+src/app/(app)/     Screens that need a session
+src/app/api/       Smart entry, import, calendar and MCP endpoints
+src/components/    Shared interface
+src/lib/           Data layer, dates, weather and grade calculations
+supabase/          Migrations and the notification function
 ```
 
-Access control is enforced in the database with row level security (RLS).
+Built with Next.js 16, React 19, Tailwind CSS 4 and Supabase. Access control lives in the database, with row level security on the data.
