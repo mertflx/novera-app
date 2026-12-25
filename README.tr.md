@@ -62,6 +62,8 @@ Uygulama `http://localhost:3000` adresinde açılır. `supabase/migrations/` alt
 | `NEXT_PUBLIC_SUPABASE_URL` · `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase bağlantısı (tarayıcıya açık değerler) |
 | `NEXT_PUBLIC_SCHOOL_NAME` · `NEXT_PUBLIC_SCHOOL_LATITUDE` · `NEXT_PUBLIC_SCHOOL_LONGITUDE` | İsteğe bağlı: ders günlerinde otobüs tarifi düğmesini açar |
 | `GROQ_API_KEY` | Yalnızca sunucu |
+| `OAUTH_SECRET` | Yalnızca sunucu, en az 32 rastgele karakter: ChatGPT ve Claude `/api/mcp` adresine OAuth ile bağlanır |
+| `APP_ORIGIN` | İsteğe bağlı: site başka bir vekilin arkasındaysa dışarıdan görünen adresi |
 | `GEMINI_API_KEY` · `GEMINI_MODEL` | İsteğe bağlı akıllı kayıt, yalnızca sunucu |
 
 ## Proje yapısı

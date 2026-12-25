@@ -62,6 +62,8 @@ The app opens at `http://localhost:3000`. Before applying the files under `supab
 | `NEXT_PUBLIC_SUPABASE_URL` · `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase connection (values visible to the browser) |
 | `NEXT_PUBLIC_SCHOOL_NAME` · `NEXT_PUBLIC_SCHOOL_LATITUDE` · `NEXT_PUBLIC_SCHOOL_LONGITUDE` | Optional: turns on the bus directions button on class days |
 | `GROQ_API_KEY` | Server only |
+| `OAUTH_SECRET` | Server only, 32+ random characters: lets ChatGPT and Claude connect to `/api/mcp` with OAuth |
+| `APP_ORIGIN` | Optional: public address when the site sits behind another proxy |
 | `GEMINI_API_KEY` · `GEMINI_MODEL` | Optional smart entry, server only |
 
 ## Project structure

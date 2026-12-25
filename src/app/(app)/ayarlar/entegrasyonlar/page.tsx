@@ -369,14 +369,18 @@ function McpPanel({ origin }: { origin: string }) {
   return (
     <>
       <p className="text-muted">Bağlanan asistan kayıt ekleyebilir, ajandanı ve görevlerini okuyabilir, görev tamamlayabilir ve notlarında arama yapabilir.</p>
-      <Warn>Bu adresi ya da anahtarı bilen herkes verilerini okuyabilir ve değiştirebilir. Yalnızca güvendiğin istemciye ver.</Warn>
+      <CopyRow label="Sunucu adresi" value={`${origin}/api/mcp`} />
+      <p className="text-muted">
+        <B>ChatGPT ve Claude:</B> bağlayıcı eklerken bu adresi yapıştır, kimlik doğrulama olarak <B>OAuth</B> seç. Açılan Novera ekranında izin ver; anahtar kopyalaman gerekmez.
+      </p>
+      <p className="text-muted">
+        <B>Başlık gönderebilen istemciler:</B> anahtar oluşturup Authorization değeri olarak ekle.
+      </p>
+      <Warn>Anahtarı bilen herkes verilerini okuyabilir ve değiştirebilir. Anahtarı adrese yazma; eski “/api/mcp/nvr_…” adresleri artık çalışmaz, o anahtarları aşağıdan iptal et.</Warn>
       <CreateButton t={t}>Anahtar oluştur</CreateButton>
       {t.token && (
         <>
           <Warn>{ONCE}</Warn>
-          <CopyRow label="Sunucu adresi (kimlik doğrulama: yok)" value={`${origin}/api/mcp/${t.token}`} />
-          <p className="text-[13px] text-muted">Üstbilgi destekleyen istemcilerde bunun yerine:</p>
-          <CopyRow label="Sunucu adresi" value={`${origin}/api/mcp`} />
           <CopyRow label="Authorization değeri" value={`Bearer ${t.token}`} />
         </>
       )}

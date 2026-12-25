@@ -6,10 +6,11 @@ import { dbMessage, InputError, MANAGE_TOOLS, parseWrite, SPECS } from "@/lib/mc
 import { birthdaysView, eventsView, examsView, giftsView, linksView, portfolioView, projectLines, scheduleView, subscriptionsView, type ManageData, type ShelfData, type View } from "@/lib/mcp/views";
 import { fetchQuotes } from "@/lib/quotes-server";
 import { foreignCurrencies, rateSymbol } from "@/lib/subscriptions";
-import { bearer, TOKEN_PATTERN, tokenClient } from "@/lib/supabase/token";
+import { oauthSecret, publicOrigin } from "@/lib/oauth";
+import { bearer, tokenClient } from "@/lib/supabase/token";
 
-// Durumsuz MCP sunucusu (Streamable HTTP, yalnızca JSON yanıt). Anahtar Authorization başlığından ya da,
-// başlık gönderemeyen bağlayıcılar için (ChatGPT), yolun son parçasından gelir: /api/mcp/nvr_…
+// Durumsuz MCP sunucusu (Streamable HTTP, yalnızca JSON yanıt). Anahtar yalnızca Authorization başlığından
+// okunur; adreste taşınmaz, çünkü adresler sunucu kayıtlarına yazılır. ChatGPT ve Claude anahtarı OAuth ile alır (lib/oauth.ts).
 
 const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const ORIGINS = ["https://chatgpt.com", "https://chat.openai.com", "https://claude.ai"];
@@ -17,7 +18,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NO_STORE = { "Cache-Control": "no-store" };
 
 type Obj = Record<string, unknown>;
-type Ctx = { params: Promise<{ token?: string[] }> };
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 
 const str = (description: string, maxLength: number) => ({ type: "string", description, minLength: 1, maxLength });
@@ -288,6 +288,14 @@ async function handle(db: SupabaseClient, token: string, msg: unknown) {
 
 const fail = (error: string, status: number) => Response.json({ error }, { status, headers: NO_STORE });
 
+/** 401: OAuth bilen istemci, başlıktaki adresten yetki sunucusunu bulur. */
+function unauthorized(request: Request) {
+  const response = fail("Erişim anahtarı geçersiz.", 401);
+  const metadata = oauthSecret() ? ` resource_metadata="${publicOrigin(request)}/.well-known/oauth-protected-resource/api/mcp"` : "";
+  response.headers.set("WWW-Authenticate", `Bearer${metadata}`);
+  return response;
+}
+
 /** Tarayıcıdan gelen yabancı kaynaklar reddedilir; Origin yoksa sunucu istemcisidir. */
 function originAllowed(request: Request) {
   const origin = request.headers.get("origin");
@@ -296,16 +304,15 @@ function originAllowed(request: Request) {
   return URL.canParse(origin) && new URL(origin).host === host;
 }
 
-export async function POST(request: Request, { params }: Ctx) {
+export async function POST(request: Request) {
   if (!originAllowed(request)) return fail("İzin verilmeyen kaynak.", 403);
-  const path = (await params).token;
-  const token = request.headers.has("authorization") ? bearer(request) : path?.length === 1 && TOKEN_PATTERN.test(path[0]) ? path[0] : null;
-  if (!token) return fail("Erişim anahtarı geçersiz.", 401);
+  const token = bearer(request);
+  if (!token) return unauthorized(request);
 
   const db = tokenClient();
   // api_notes yalnızca MCP anahtarını kabul eder; eşleşmeyen sorguyla her istekte yetki denetlenir
   const { error } = await db.rpc("api_notes", { p_token: token, p_query: "\u0001yetki-denetimi" });
-  if (error) return error.code === "28000" ? fail("Erişim anahtarı geçersiz.", 401) : fail("Sunucuya ulaşılamadı.", 500);
+  if (error) return error.code === "28000" ? unauthorized(request) : fail("Sunucuya ulaşılamadı.", 500);
 
   let body: unknown;
   try {

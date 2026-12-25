@@ -6,8 +6,9 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/sifre-yenile/dogrula") return NextResponse.next();
   // Erişim anahtarıyla gelen uçlar kendi yetkilerini denetler; oturum yönlendirmesi uygulanmaz
-  if (pathname.startsWith("/api/calendar/") || pathname === "/api/mcp" || pathname.startsWith("/api/mcp/")) return NextResponse.next();
-  // MCP istemcileri OAuth yoklaması yapar; giriş sayfası yerine açıkça "yok" yanıtı alsınlar
+  if (pathname.startsWith("/api/calendar/") || pathname === "/api/mcp" || pathname === "/api/oauth/kayit" || pathname === "/api/oauth/token") return NextResponse.next();
+  // MCP istemcilerinin OAuth keşfi; tanımadığımız yoklamalar giriş sayfası yerine açıkça "yok" yanıtı alsın
+  if (/^\/\.well-known\/oauth-(protected-resource|authorization-server)(\/|$)/.test(pathname)) return NextResponse.next();
   if (pathname.startsWith("/.well-known/")) return new NextResponse(null, { status: 404 });
   if (/^\/api\/(capture|feed)(\/|$)/.test(pathname) && request.headers.get("authorization")?.startsWith("Bearer nvr_")) return NextResponse.next();
 
@@ -39,7 +40,8 @@ export async function proxy(request: NextRequest) {
     }
     const url = request.nextUrl.clone();
     url.pathname = "/giris";
-    url.search = "";
+    // Onay ekranı girişten sonra kaldığı yerden sürmeli
+    url.search = pathname === "/baglan" ? `?${new URLSearchParams({ devam: pathname + request.nextUrl.search })}` : "";
     return NextResponse.redirect(url);
   }
   if (signedIn && isLogin) {

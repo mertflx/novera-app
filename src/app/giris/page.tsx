@@ -6,6 +6,12 @@ import { LogoMark } from "@/components/logo";
 import { Button, Field, Input } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
 
+/** Girişten sonra gidilecek yer. Dışarı yönlendirmeye kapalı: yalnızca OAuth onay ekranı kabul edilir. */
+function afterLogin() {
+  const next = new URLSearchParams(window.location.search).get("devam");
+  return next?.startsWith("/baglan?") ? next : "/";
+}
+
 export default function LoginPage() {
   const [mode, setMode] = useState<"login" | "signup" | "recovery">("login");
   const [email, setEmail] = useState("");
@@ -58,7 +64,7 @@ export default function LoginPage() {
         setBusy(false);
         return;
       }
-      window.location.href = "/";
+      window.location.href = afterLogin();
       return;
     }
     if (password.length < 12) {
